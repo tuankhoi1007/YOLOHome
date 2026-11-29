@@ -81,12 +81,14 @@ class DeciderTest(unittest.TestCase):
         self.assertTrue(result.detail.startswith("Không nhận ra"))
 
     def test_default_threshold_rejects_a_score_of_0_59(self):
+        self.assertEqual(engine.DEFAULT_THRESHOLD, 0.70)
+        self.assertEqual(engine.SFACE_LFW_THRESHOLD, 0.363)
         d = Decider(engine.DEFAULT_THRESHOLD, window=7, votes=5, liveness=False)
         for _ in range(7):
             self.assertIsNone(d.add("Minh", 0.59, 0.0))
         result = d.failure()
         self.assertFalse(result.ok)
-        self.assertEqual(result.as_dict()["threshold"], 0.7)
+        self.assertEqual(result.as_dict()["threshold"], 0.70)
 
     def test_no_face_at_all(self):
         result = Decider(0.5, liveness=False).failure()

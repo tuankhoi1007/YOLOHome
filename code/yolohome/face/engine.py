@@ -34,10 +34,12 @@ THRESHOLD_FILE = FACE_DIR / "threshold.json"
 # Nguong cosine OpenCV chon cho SFace tren LFW (so 1 anh voi 1 anh).
 # evaluate khong chon nguong thap hon so nay.
 SFACE_LFW_THRESHOLD = 0.363
-# Nguong khi CHUA chay evaluate. Cao hon 0.363 vi day la cua: nhan nham nguoi la te hon
-# tu choi nham thanh vien (thanh vien van mo cua bang nut tren web).
-# 0.50 van nhan nguoi la co diem 0.59 (ban cung lop, cung webcam). 0.70 nam tren muc do.
-DEFAULT_THRESHOLD = 0.7
+# Nguong khi CHUA co FACE_THRESHOLD va CHUA co threshold.json.
+# Giu 0.70 co chu dich: nguoi la cung webcam dat 0.59, va nhan nham nguoi la
+# nguy hiem hon tu choi chu nha (chu nha van mo cua bang nut tren web).
+# LFW de xuat 0.434 (nguoi la cao nhat 0.4035 + bien 0.03), chi de tham khao,
+# khong thay mac dinh nay. San SFace van la 0.363.
+DEFAULT_THRESHOLD = 0.70
 
 DETECT_MODEL = "face_detection_yunet_2023mar.onnx"
 RECOG_MODEL = "face_recognition_sface_2021dec.onnx"

@@ -21,5 +21,6 @@ CLAUDE.local.md
 *Zone.Identifier
 
 # Anh va model, neu ban trong nhom them nhan dien sau. Khong commit.
+# code/data/lfw/ la cache anh LFW cho benchmark (tai ve, khong commit).
 code/data/
 code/models/

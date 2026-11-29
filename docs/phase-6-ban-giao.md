@@ -20,7 +20,7 @@ Mở cửa khi trong 7 khung gần nhất có ít nhất 5 khung khớp cùng m�
 2. `code/data/faces/threshold.json` nếu đã chạy `python -m yolohome.face.evaluate`
 3. mặc định **0,70**
 
-Sàn của mô hình gốc là 0,363. Cửa nhà không dùng số đó: 0,50 từng nhận nhầm bạn cùng lớp ở điểm khoảng 0,59. Hạ ngưỡng để “dễ hơn” sẽ mở cửa cho người lạ. Lệch có kính / không kính khoảng 0,15 được xử lý bằng hai mẫu, không bằng cách hạ ngưỡng.
+Sàn của mô hình gốc là 0,363. Mặc định cửa là 0,70, giữ có chủ đích vì một người lạ cùng webcam đạt khoảng 0,59. Nhận nhầm người lạ nguy hiểm hơn từ chối chủ nhà. LFW đề xuất 0,434 (người lạ cao nhất 0,4035 cộng biên 0,03) chỉ để tham khảo, không thay mặc định: trên LFW, 0,70 không chặn thêm người lạ so với 0,434, nhưng nhóm chấp nhận FRR cao hơn. `threshold.json` từ `python -m yolohome.face.evaluate` và `FACE_THRESHOLD` vẫn thắng 0,70. Hạ ngưỡng xuống dưới điểm của người lạ sẽ mở cửa cho người lạ. Lệch có kính / không kính khoảng 0,15 được xử lý bằng hai mẫu, không bằng cách hạ ngưỡng.
 
 Trên web, chỉ khi `WEB_DATA=gateway`:
 
