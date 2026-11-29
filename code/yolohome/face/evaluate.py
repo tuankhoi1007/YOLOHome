@@ -226,7 +226,7 @@ def main():
         threshold, why = pick_threshold(calib, args.far, args.margin)
         if threshold is None:
             threshold = engine.DEFAULT_THRESHOLD
-            why += " -> dung nguong mac dinh %.2f. NEN chup them anh nguoi la!" % threshold
+            why += " -> dung nguong mac dinh %.3f. NEN chup them anh nguoi la!" % threshold
 
     r = rates(report, threshold)
     win, votes = config.FACE_WINDOW, config.FACE_VOTES

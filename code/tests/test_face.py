@@ -80,13 +80,22 @@ class DeciderTest(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertTrue(result.detail.startswith("Không nhận ra"))
 
-    def test_default_threshold_rejects_a_score_of_0_59(self):
+    def test_default_threshold_is_the_lfw_choice(self):
+        self.assertEqual(engine.DEFAULT_THRESHOLD, 0.434)
+        self.assertEqual(engine.SFACE_LFW_THRESHOLD, 0.363)
         d = Decider(engine.DEFAULT_THRESHOLD, window=7, votes=5, liveness=False)
         for _ in range(7):
-            self.assertIsNone(d.add("Minh", 0.59, 0.0))
+            self.assertIsNone(d.add("Minh", 0.4035, 0.0))
         result = d.failure()
         self.assertFalse(result.ok)
-        self.assertEqual(result.as_dict()["threshold"], 0.7)
+        self.assertEqual(result.as_dict()["threshold"], 0.434)
+
+    def test_same_webcam_score_of_0_59_is_above_the_default(self):
+        # Ghi chu cu: nguoi la cung webcam dat 0.59. 0.434 nam duoi muc do, nen 5/7 khung se mo.
+        d = Decider(engine.DEFAULT_THRESHOLD, window=7, votes=5, liveness=False)
+        for _ in range(4):
+            self.assertIsNone(d.add("Minh", 0.59, 0.0))
+        self.assertEqual(d.add("Minh", 0.59, 0.0), "Minh")
 
     def test_no_face_at_all(self):
         result = Decider(0.5, liveness=False).failure()

@@ -18,9 +18,9 @@ Mở cửa khi trong 7 khung gần nhất có ít nhất 5 khung khớp cùng m�
 
 1. `FACE_THRESHOLD` trong `.env` nếu có số
 2. `code/data/faces/threshold.json` nếu đã chạy `python -m yolohome.face.evaluate`
-3. mặc định **0,70**
+3. mặc định **0,434**
 
-Sàn của mô hình gốc là 0,363. Cửa nhà không dùng số đó: 0,50 từng nhận nhầm bạn cùng lớp ở điểm khoảng 0,59. Hạ ngưỡng để “dễ hơn” sẽ mở cửa cho người lạ. Lệch có kính / không kính khoảng 0,15 được xử lý bằng hai mẫu, không bằng cách hạ ngưỡng.
+Sàn của mô hình gốc là 0,363. Mặc định cửa là 0,434, chọn trên LFW (người lạ cao nhất 0,4035 cộng biên 0,03, làm tròn 3 chữ số). Ghi chú cũ: 0,50 từng nhận nhầm bạn cùng lớp ở điểm khoảng 0,59, cao hơn 0,434. Cần đo lại người lạ cùng webcam bằng `python -m yolohome.face.evaluate` trước khi coi 0,434 là ngưỡng của phòng demo. `threshold.json` và `FACE_THRESHOLD` vẫn thắng mặc định. Hạ thêm sẽ dễ mở cửa cho người lạ. Lệch có kính / không kính khoảng 0,15 được xử lý bằng hai mẫu, không bằng cách hạ ngưỡng.
 
 Trên web, chỉ khi `WEB_DATA=gateway`:
 
@@ -101,7 +101,7 @@ Phải in `OK`. Test mặt không được gọi đăng ký thật, vì lệnh �
 Giọng nói (Phase 7) đã xong. Micro laptop, bốn lệnh tiếng Việt cố định cho đèn và quạt (bật/tắt), faster-whisper chạy offline, không LLM, không chạy trên board. Nút micro có trên web khi `WEB_DATA=gateway`. Ở `mock` nút đó chỉ giả lập, không mở mic. Chi tiết ở `ky-thuat.md` mục 4.6 và `docs/plans/phase-7-giong-noi.md`.
 
 1. Đăng ký lại từng thành viên trên web, có làm bước kính nếu người đó lúc đeo lúc không. Mẫu cũ không tự tách hai kiểu.
-2. Buổi khác, ánh sáng phòng demo: chụp ảnh test thành viên và người lạ (`enroll <tên> --test`, tên lạ chưa có trong kho). Chạy `python -m yolohome.face.evaluate`. Nếu `.env` không ghi `FACE_THRESHOLD`, ngưỡng trong `threshold.json` sẽ được dùng thay cho 0,70. Đọc báo cáo trước khi khóa một số mới. Người lạ không được mở cửa. Thành viên vẫn nên qua được. Không qua thì nút cửa trên web là đường dự phòng, đừng hạ ngưỡng xuống dưới điểm của người lạ.
+2. Buổi khác, ánh sáng phòng demo: chụp ảnh test thành viên và người lạ (`enroll <tên> --test`, tên lạ chưa có trong kho). Chạy `python -m yolohome.face.evaluate`. Nếu `.env` không ghi `FACE_THRESHOLD`, ngưỡng trong `threshold.json` sẽ được dùng thay cho 0,434. Đọc báo cáo trước khi khóa một số mới. Người lạ không được mở cửa. Thành viên vẫn nên qua được. Không qua thì nút cửa trên web là đường dự phòng, đừng hạ ngưỡng xuống dưới điểm của người lạ.
 3. Khi có board: quét đúng người thì cửa mở và tự đóng sau 10 giây. Quét người lạ thì cửa không mở, nút khóa cửa vẫn mở được.
 4. Nhật ký lâu dài chỉ làm nếu nhóm muốn. Đồ án không bắt database. Đừng tạo feed mới để chứa log.
 
