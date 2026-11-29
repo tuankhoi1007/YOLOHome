@@ -35,11 +35,11 @@ THRESHOLD_FILE = FACE_DIR / "threshold.json"
 # evaluate khong chon nguong thap hon so nay.
 SFACE_LFW_THRESHOLD = 0.363
 # Nguong khi CHUA co FACE_THRESHOLD va CHUA co threshold.json.
-# Chot tu LFW (python -m yolohome.face.benchmark_lfw, cap da co dung mot mat):
-# nguoi la cao nhat 0.4035 + bien 0.03 cua pick_threshold, lam tron 3 chu so = 0.434.
-# San SFace van la 0.363. Ghi chu cu: nguoi la cung webcam dat 0.59, cao hon 0.434,
-# nen do lai tap do bang yolohome.face.evaluate; threshold.json se thang mac dinh nay.
-DEFAULT_THRESHOLD = 0.434
+# Giu 0.70 co chu dich: nguoi la cung webcam dat 0.59, va nhan nham nguoi la
+# nguy hiem hon tu choi chu nha (chu nha van mo cua bang nut tren web).
+# LFW de xuat 0.434 (nguoi la cao nhat 0.4035 + bien 0.03), chi de tham khao,
+# khong thay mac dinh nay. San SFace van la 0.363.
+DEFAULT_THRESHOLD = 0.70
 
 DETECT_MODEL = "face_detection_yunet_2023mar.onnx"
 RECOG_MODEL = "face_recognition_sface_2021dec.onnx"

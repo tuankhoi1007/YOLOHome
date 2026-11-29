@@ -1,6 +1,6 @@
 {
   "run": {
-    "started_utc": "2026-11-29 04:16 UTC",
+    "started_utc": "2026-11-29 04:25 UTC",
     "command": "python -m yolohome.face.benchmark_lfw"
   },
   "dataset": {
@@ -34,7 +34,7 @@
     "nms_threshold": 0.30000001192092896,
     "top_k": 5000,
     "sface_threshold": 0.363,
-    "default_threshold": 0.434,
+    "default_threshold": 0.7,
     "enroll_min_size": 80.0,
     "similarity": "engine.unit dot product",
     "detection_rule_primary": "fail score -2 counts as a mismatch",
@@ -228,19 +228,6 @@
           "frr": 0.164,
           "tar": 0.836
         },
-        "0.434": {
-          "n": 6000,
-          "n_genuine": 3000,
-          "n_impostor": 3000,
-          "tp": 2442,
-          "fn": 558,
-          "fp": 0,
-          "tn": 3000,
-          "accuracy": 0.907,
-          "far": 0.0,
-          "frr": 0.186,
-          "tar": 0.814
-        },
         "0.700": {
           "n": 6000,
           "n_genuine": 3000,
@@ -253,6 +240,19 @@
           "far": 0.0,
           "frr": 0.689,
           "tar": 0.311
+        },
+        "0.434": {
+          "n": 6000,
+          "n_genuine": 3000,
+          "n_impostor": 3000,
+          "tp": 2442,
+          "fn": 558,
+          "fp": 0,
+          "tn": 3000,
+          "accuracy": 0.907,
+          "far": 0.0,
+          "frr": 0.186,
+          "tar": 0.814
         }
       }
     },
@@ -442,19 +442,6 @@
           "frr": 0.01992966002344666,
           "tar": 0.9800703399765534
         },
-        "0.434": {
-          "n": 5161,
-          "n_genuine": 2559,
-          "n_impostor": 2602,
-          "tp": 2442,
-          "fn": 117,
-          "fp": 0,
-          "tn": 2602,
-          "accuracy": 0.9773299748110831,
-          "far": 0.0,
-          "frr": 0.04572098475967175,
-          "tar": 0.9542790152403282
-        },
         "0.700": {
           "n": 5161,
           "n_genuine": 2559,
@@ -467,6 +454,19 @@
           "far": 0.0,
           "frr": 0.6354044548651817,
           "tar": 0.3645955451348183
+        },
+        "0.434": {
+          "n": 5161,
+          "n_genuine": 2559,
+          "n_impostor": 2602,
+          "tp": 2442,
+          "fn": 117,
+          "fp": 0,
+          "tn": 2602,
+          "accuracy": 0.9773299748110831,
+          "far": 0.0,
+          "frr": 0.04572098475967175,
+          "tar": 0.9542790152403282
         }
       }
     },
@@ -711,14 +711,6 @@
           "effective_tar": 0.9997391170107115,
           "effective_frr": 0.0002608829892885023
         },
-        "0.434": {
-          "frame_far": 0.0,
-          "frame_frr": 0.04572098475967175,
-          "frame_tar": 0.9542790152403282,
-          "effective_far": 0.0,
-          "effective_tar": 0.9970891455218496,
-          "effective_frr": 0.0029108544781504264
-        },
         "0.700": {
           "frame_far": 0.0,
           "frame_frr": 0.6354044548651817,
@@ -726,6 +718,14 @@
           "effective_far": 0.0,
           "effective_tar": 0.06592713491060699,
           "effective_frr": 0.934072865089393
+        },
+        "0.434": {
+          "frame_far": 0.0,
+          "frame_frr": 0.04572098475967175,
+          "frame_tar": 0.9542790152403282,
+          "effective_far": 0.0,
+          "effective_tar": 0.9970891455218496,
+          "effective_frr": 0.0029108544781504264
         },
         "rule": {
           "frame_far": 0.0,

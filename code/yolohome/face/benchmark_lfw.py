@@ -312,17 +312,16 @@ def build_result(pairs, rows, scores, labels, folds, detected, score_meta, elaps
     detected_metrics = lfw_metrics.pack_metrics(scores[kept], labels[kept], folds[kept], n_folds=10)
     _check_auc(detected_metrics, "detected")
 
-    # 0.70 la nguong mac dinh truoc khi chot theo LFW. Van do de so sanh, khong con la cua.
-    compare_thresholds = [engine.SFACE_LFW_THRESHOLD, engine.DEFAULT_THRESHOLD]
-    if all(abs(0.70 - item) > 1e-9 for item in compare_thresholds):
-        compare_thresholds.append(0.70)
-    protocol["operating"] = _operating(protocol_scores, labels, compare_thresholds)
-    detected_metrics["operating"] = _operating(scores[kept], labels[kept], compare_thresholds)
-
     genuine = scores[kept & (labels == 1)]
     impostor = scores[kept & (labels == 0)]
     rule_threshold = lfw_metrics.project_threshold(
         impostor, far_target=0.0, margin=MARGIN, floor=engine.SFACE_LFW_THRESHOLD)
+    compare_thresholds = [engine.SFACE_LFW_THRESHOLD, engine.DEFAULT_THRESHOLD]
+    if rule_threshold is not None and all(
+            abs(float(rule_threshold) - float(item)) > 1e-6 for item in compare_thresholds):
+        compare_thresholds.append(float(rule_threshold))
+    protocol["operating"] = _operating(protocol_scores, labels, compare_thresholds)
+    detected_metrics["operating"] = _operating(scores[kept], labels[kept], compare_thresholds)
     rule_folds = lfw_metrics.kfold_project_threshold(
         scores[kept], labels[kept], folds[kept], n_folds=10,
         far_target=0.0, margin=MARGIN, floor=engine.SFACE_LFW_THRESHOLD)
@@ -696,13 +695,10 @@ def render_report(payload):
         add("| FRR tại %s | %s | %s |" % (
             label, _frr(_op(protocol, threshold)), _frr(_op(detected, threshold))))
 
-    _op_rows(comma(t_sface, 3), t_sface)
-    door_label = comma(t_door, 3)
-    if abs(float(t_door) - float(t_rule)) < 1e-6:
-        door_label = "%s (mặc định cửa)" % comma(t_door, 3)
-    _op_rows(door_label, t_door)
-    if "0.700" in protocol["operating"] and abs(float(t_door) - 0.7) > 1e-6 and abs(float(t_sface) - 0.7) > 1e-6:
-        _op_rows("0,700 (ngưỡng cũ)", 0.7)
+    _op_rows("%s (sàn SFace)" % comma(t_sface, 3), t_sface)
+    _op_rows("%s (mặc định cửa)" % comma(t_door, 3), t_door)
+    if abs(float(t_door) - float(t_rule)) > 1e-6 and abs(float(t_sface) - float(t_rule)) > 1e-6:
+        _op_rows("%s (LFW đề xuất, tham khảo)" % comma(t_rule, 3), t_rule)
     add("")
     add("FAR là tỉ lệ cặp khác người bị nhận (người lạ được chấp nhận). FRR là tỉ lệ cặp cùng người bị từ chối.")
     add("")
@@ -743,10 +739,7 @@ def render_report(payload):
         "Cặp khác người có điểm ≥ điểm người quen thấp nhất: %d." % (
             overlap["genuine_below_max_impostor"], overlap["impostor_above_min_genuine"]))
     add("")
-    if "0.700" in voting["at"] and abs(float(t_door) - 0.7) > 1e-6:
-        add("## %s, %s và ngưỡng cũ 0,70" % (comma(t_door, 3), comma(t_sface, 3)))
-    else:
-        add("## %s và %s với khóa cửa" % (comma(t_door, 3), comma(t_sface, 3)))
+    add("## %s (mặc định cửa) và %s (SFace)" % (comma(t_door, 3), comma(t_sface, 3)))
     add("")
     for paragraph in _door_paragraphs(payload):
         add(paragraph)
@@ -773,10 +766,8 @@ def render_report(payload):
         ("%s (sàn SFace)" % comma(t_sface, 3), voting["at"]["%.3f" % t_sface]),
     ]
     if abs(float(t_door) - float(t_rule)) > 1e-6:
-        vote_rows.append(("%s (luật evaluate trên LFW)" % comma(t_rule, 3), voting["at"]["rule"]))
+        vote_rows.append(("%s (LFW đề xuất, tham khảo)" % comma(t_rule, 3), voting["at"]["rule"]))
     vote_rows.append(("%s (mặc định cửa)" % comma(t_door, 3), voting["at"]["%.3f" % t_door]))
-    if "0.700" in voting["at"] and abs(float(t_door) - 0.7) > 1e-6 and abs(float(t_sface) - 0.7) > 1e-6:
-        vote_rows.append(("0,700 (ngưỡng cũ)", voting["at"]["0.700"]))
     seen = set()
     for label, row in vote_rows:
         marker = (row["frame_far"], row["frame_tar"])
@@ -788,7 +779,7 @@ def render_report(payload):
     if abs(float(t_door) - float(t_rule)) < 1e-6:
         add("## Ngưỡng cửa")
     else:
-        add("## Ngưỡng đề xuất")
+        add("## Ngưỡng LFW đề xuất (tham khảo)")
     add("")
     for paragraph in _recommendation_paragraphs(payload):
         add(paragraph)
@@ -896,28 +887,25 @@ def _door_paragraphs(payload):
     low = _op(detected, t_sface)
     high = _op(detected, t_door)
     max_imp = dist["impostor"]["max"]
-    has_old = "0.700" in detected["operating"] and abs(float(t_door) - 0.7) > 1e-6
     t_rule = payload["metrics"]["rule"]["threshold"]
-    chosen = ""
     if abs(float(t_door) - float(t_rule)) < 1e-6:
-        chosen = ("Số này được chốt từ lần đo LFW: người lạ cao nhất cộng biên 0,03, "
-                  "làm tròn 3 chữ số, không thấp hơn sàn 0,363. ")
-    old_note = ""
-    if has_old:
-        old_note = " 0,700 là ngưỡng mặc định trước lần chốt này, vẫn được đo ở dưới để so sánh."
-    if float(t_door) < 0.59:
-        webcam = ("Ghi chú cũ trong `engine.py`: mức 0,50 vẫn nhận một người lạ cùng webcam có điểm 0,59. "
-                  "Con số 0,59 đó **không** phải số đo của lần chạy LFW này, và nó cao hơn %s, "
-                  "nên cần đo lại tập người lạ cùng webcam." % comma(t_door, 3))
+        reference = ("Số này trùng ngưỡng LFW đề xuất: người lạ cao nhất cộng biên 0,03, "
+                     "làm tròn 3 chữ số, không thấp hơn sàn 0,363. ")
     else:
-        webcam = ("Ghi chú cũ trong `engine.py`: mức 0,50 vẫn nhận một người lạ cùng webcam có điểm 0,59. "
-                  "Con số 0,59 đó **không** phải số đo của lần chạy LFW này.")
+        reference = ("Ngưỡng LFW đề xuất là %s (người lạ cao nhất %s + biên 0,03), chỉ để tham khảo, "
+                     "không phải mặc định cửa. " % (comma(t_rule, 3), comma(max_imp, 4)))
+    if float(t_door) < 0.59:
+        webcam = ("Ghi chú trong `engine.py`: một người lạ cùng webcam đạt 0,59, cao hơn %s. "
+                  "Con số 0,59 đó **không** phải số đo của lần chạy LFW này." % comma(t_door, 3))
+    else:
+        webcam = ("Mặc định này được giữ có chủ đích để ưu tiên FAR thấp: một người lạ cùng webcam đạt 0,59, "
+                  "thấp hơn ngưỡng cửa nên bị từ chối. Nhận nhầm người lạ nguy hiểm hơn từ chối chủ nhà "
+                  "(chủ nhà vẫn mở được bằng nút trên web). Con số 0,59 **không** phải số đo của lần chạy LFW này.")
     paragraphs = []
     paragraphs.append(
         "0,363 là ngưỡng cosine OpenCV công bố cho SFace trên LFW ảnh–ảnh, và là sàn `pick_threshold`. "
-        "%s là ngưỡng cửa khi chưa có `FACE_THRESHOLD` và chưa có `threshold.json`: "
-        "nhận nhầm người lạ nặng hơn từ chối chủ nhà (chủ nhà vẫn mở được bằng nút trên web). "
-        "%s%s%s" % (comma(t_door, 3), chosen, webcam, old_note)
+        "%s là ngưỡng cửa khi chưa có `FACE_THRESHOLD` và chưa có `threshold.json`. "
+        "%s%s" % (comma(t_door, 3), reference, webcam)
     )
     paragraphs.append(
         "Trên cặp LFW đã có đúng một mặt, ngưỡng %s có accuracy %s, FAR %s, FRR %s. "
@@ -972,23 +960,15 @@ def _door_paragraphs(payload):
     ]
     if abs(float(t_rule) - float(t_door)) > 1e-6:
         bits.append(
-            "; tại %s, FAR hiệu dụng là %s và FRR hiệu dụng là %s" % (
+            "; tại %s (LFW đề xuất, tham khảo), FAR hiệu dụng là %s và FRR hiệu dụng là %s" % (
                 comma(t_rule, 3),
                 pct_flex(at_rule["effective_far"], 4), pct_flex(at_rule["effective_frr"], 3))
         )
     bits.append(
-        "; tại %s, FAR hiệu dụng là %s và FRR hiệu dụng là %s" % (
+        "; tại %s (mặc định cửa), FAR hiệu dụng là %s và FRR hiệu dụng là %s" % (
             comma(t_door, 3),
             pct_flex(at_door["effective_far"], 4), pct_flex(at_door["effective_frr"], 3))
     )
-    if "0.700" in voting["at"] and abs(float(t_door) - 0.7) > 1e-6:
-        at_old = voting["at"]["0.700"]
-        bits.append(
-            "; tại 0,700 (ngưỡng cũ), FAR hiệu dụng là %s nhưng FRR hiệu dụng là %s "
-            "(mỗi khung chỉ còn TAR %s, nên hiếm khi đủ 5 khung)" % (
-                pct_flex(at_old["effective_far"], 4), pct_flex(at_old["effective_frr"], 2),
-                pct(at_old["frame_tar"], 2))
-        )
     paragraphs.append("".join(bits) + ".")
     return paragraphs
 
@@ -1009,7 +989,11 @@ def _recommendation_paragraphs(payload):
     if abs(t_rule - t_door) < 1e-9:
         paragraphs.append("Ngưỡng cửa đang dùng: **%s**." % comma(t_rule, 3))
     else:
-        paragraphs.append("Ngưỡng luật chọn: **%s**." % comma(t_rule, 3))
+        paragraphs.append(
+            "Ngưỡng LFW đề xuất (tham khảo, không phải mặc định cửa): **%s** "
+            "(người lạ cao nhất %s + biên %s)." % (
+                comma(t_rule, 3), comma(max_imp, 4), comma(MARGIN, 2))
+        )
     base = max_imp + 1e-6
     lifted = base + MARGIN
     paragraphs.append(
@@ -1076,18 +1060,37 @@ def _recommendation_paragraphs(payload):
     else:
         frr_cost = float(high["frr"]) - float(in_sample["frr"])
         paragraphs.append(
-            "So với mặc định %s trên cùng cặp đã có mặt, %s có FRR thấp hơn %s điểm phần trăm "
-            "(mặc định đang từ chối %s, ngưỡng luật từ chối %s). "
-            "FAR 10 fold của luật là %s. "
-            "Mặc định %s cách người lạ cao nhất của lần chạy này %s điểm, "
-            "trong khi luật chỉ giữ biên %s. Ghi chú 0,59 cùng webcam không bị lần chạy này phủ nhận hay xác nhận. "
-            "Cần đo lại tập đó bằng `python -m yolohome.face.evaluate`." % (
-                comma(t_door, 3), comma(t_rule, 3), comma(100.0 * frr_cost, 2),
-                _frr(high),
-                rate_count(in_sample["frr"], in_sample["fn"], in_sample["n_genuine"], 2),
-                pct(held["far_mean"], 3),
-                comma(t_door, 3), comma(t_door - max_imp, 3), comma(MARGIN, 2))
+            "Cửa giữ mặc định **%s**. %s chỉ là ngưỡng LFW đề xuất (người lạ cao nhất %s + biên %s), "
+            "không thay `DEFAULT_THRESHOLD`. `FACE_THRESHOLD` và `threshold.json` từ "
+            "`yolohome.face.evaluate` vẫn thắng mặc định. Luật 5/7 khung và sàn %s không đổi." % (
+                comma(t_door, 3), comma(t_rule, 3), comma(max_imp, 4), comma(MARGIN, 2),
+                comma(t_sface, 3))
         )
+        if float(high["far"]) == 0.0 and float(in_sample["far"]) == 0.0:
+            paragraphs.append(
+                "Trên cặp LFW đã có mặt, %s không chặn thêm người lạ nào so với %s: FAR đều %s. "
+                "Đổi lại FRR của mặc định cao hơn %s điểm phần trăm "
+                "(mặc định từ chối %s, ngưỡng LFW từ chối %s). "
+                "Nhóm chấp nhận FRR cao hơn vì nhận nhầm người lạ nguy hiểm hơn từ chối chủ nhà. "
+                "Một người lạ cùng webcam đạt 0,59: %s sẽ nhận điểm đó, %s thì không. "
+                "0,59 không phải số đo LFW. FAR 10 fold của luật LFW là %s." % (
+                    comma(t_door, 3), comma(t_rule, 3), _far(high),
+                    comma(100.0 * frr_cost, 2),
+                    _frr(high),
+                    rate_count(in_sample["frr"], in_sample["fn"], in_sample["n_genuine"], 2),
+                    comma(t_rule, 3), comma(t_door, 3),
+                    pct(held["far_mean"], 3))
+            )
+        else:
+            paragraphs.append(
+                "Trên cặp đã có mặt, FAR tại mặc định là %s và FAR tại ngưỡng LFW là %s. "
+                "FRR tương ứng là %s và %s. FAR 10 fold của luật LFW là %s." % (
+                    _far(high),
+                    rate_count(in_sample["far"], in_sample["fp"], in_sample["n_impostor"], 3),
+                    _frr(high),
+                    rate_count(in_sample["frr"], in_sample["fn"], in_sample["n_genuine"], 2),
+                    pct(held["far_mean"], 3))
+            )
     return paragraphs
 
 
@@ -1291,11 +1294,9 @@ def main(argv=None):
         (engine.SFACE_LFW_THRESHOLD, comma(engine.SFACE_LFW_THRESHOLD, 3), "--"),
         (engine.DEFAULT_THRESHOLD, "Mặc định %s" % comma(engine.DEFAULT_THRESHOLD, 3), "-"),
     ]
-    if abs(engine.DEFAULT_THRESHOLD - 0.7) > 1e-6 and abs(engine.SFACE_LFW_THRESHOLD - 0.7) > 1e-6:
-        marks.append((0.7, "Cũ 0,700", ":"))
     rule_t = built["rule"]["threshold"]
     if abs(rule_t - engine.DEFAULT_THRESHOLD) > 1e-6 and abs(rule_t - engine.SFACE_LFW_THRESHOLD) > 1e-6:
-        marks.append((rule_t, "Đề xuất %s" % comma(rule_t, 3), ":"))
+        marks.append((rule_t, "LFW %s" % comma(rule_t, 3), ":"))
     plot_all(out_dir, curves["scores"], curves["labels"], curves["detected"], marks)
 
     report = render_report(payload)
@@ -1306,7 +1307,7 @@ def main(argv=None):
     print("Accuracy 10 fold (loi = khong khop):", _pm(built["protocol"]["kfold_accuracy"]))
     print("Accuracy 10 fold (co mat):", _pm(built["detected"]["kfold_accuracy"]))
     print("AUC protocol / co mat:", "%.4f" % built["protocol"]["roc_auc"], "%.4f" % built["detected"]["roc_auc"])
-    print("Nguong de xuat:", "%.3f" % built["rule"]["threshold"])
+    print("Nguong LFW de xuat (tham khao):", "%.3f" % built["rule"]["threshold"])
     print("Cap loi phat hien:", built["detection"]["pairs_failed"])
     return 0
 

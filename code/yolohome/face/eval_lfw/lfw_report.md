@@ -1,8 +1,8 @@
 # Đánh giá YuNet + SFace trên LFW
 
-Ngày chạy: 2026-11-29 04:16 UTC.
+Ngày chạy: 2026-11-29 04:25 UTC.
 
-Bài này đo pipeline nhận diện **đang dùng để mở cửa**, trên giao thức xác minh LFW View 2. Benchmark không ghi `threshold.json`, không sửa `.env`, không dùng ảnh này làm mẫu đăng ký. Ngưỡng mặc định trong code lúc chạy là 0,434.
+Bài này đo pipeline nhận diện **đang dùng để mở cửa**, trên giao thức xác minh LFW View 2. Benchmark không ghi `threshold.json`, không sửa `.env`, không dùng ảnh này làm mẫu đăng ký. Ngưỡng mặc định trong code lúc chạy là 0,700.
 
 ## Phương pháp
 
@@ -91,15 +91,15 @@ TAR tại FAR ≤ 1% và ≤ 0,1% là TAR lớn nhất của một ngưỡng th�
 | EER | 15,367% | 1,250% |
 | TAR tại FAR ≤ 1% | 84,23% (ngưỡng 0,2927, FAR thực 1,000%) | 98,71% (ngưỡng 0,2985, FAR thực 0,999%) |
 | TAR tại FAR ≤ 0,1% | 83,87% (ngưỡng 0,3443, FAR thực 0,100%) | 98,01% (ngưỡng 0,3648, FAR thực 0,077%) |
-| Accuracy tại 0,363 | 91,77% (5506/6000) | 98,97% (5108/5161) |
-| FAR tại 0,363 | 0,067% (2/3000) | 0,077% (2/2602) |
-| FRR tại 0,363 | 16,40% (492/3000) | 1,99% (51/2559) |
-| Accuracy tại 0,434 (mặc định cửa) | 90,70% (5442/6000) | 97,73% (5044/5161) |
-| FAR tại 0,434 (mặc định cửa) | 0,000% (0/3000) | 0,000% (0/2602) |
-| FRR tại 0,434 (mặc định cửa) | 18,60% (558/3000) | 4,57% (117/2559) |
-| Accuracy tại 0,700 (ngưỡng cũ) | 65,55% (3933/6000) | 68,49% (3535/5161) |
-| FAR tại 0,700 (ngưỡng cũ) | 0,000% (0/3000) | 0,000% (0/2602) |
-| FRR tại 0,700 (ngưỡng cũ) | 68,90% (2067/3000) | 63,54% (1626/2559) |
+| Accuracy tại 0,363 (sàn SFace) | 91,77% (5506/6000) | 98,97% (5108/5161) |
+| FAR tại 0,363 (sàn SFace) | 0,067% (2/3000) | 0,077% (2/2602) |
+| FRR tại 0,363 (sàn SFace) | 16,40% (492/3000) | 1,99% (51/2559) |
+| Accuracy tại 0,700 (mặc định cửa) | 65,55% (3933/6000) | 68,49% (3535/5161) |
+| FAR tại 0,700 (mặc định cửa) | 0,000% (0/3000) | 0,000% (0/2602) |
+| FRR tại 0,700 (mặc định cửa) | 68,90% (2067/3000) | 63,54% (1626/2559) |
+| Accuracy tại 0,434 (LFW đề xuất, tham khảo) | 90,70% (5442/6000) | 97,73% (5044/5161) |
+| FAR tại 0,434 (LFW đề xuất, tham khảo) | 0,000% (0/3000) | 0,000% (0/2602) |
+| FRR tại 0,434 (LFW đề xuất, tham khảo) | 18,60% (558/3000) | 4,57% (117/2559) |
 
 FAR là tỉ lệ cặp khác người bị nhận (người lạ được chấp nhận). FRR là tỉ lệ cặp cùng người bị từ chối.
 
@@ -155,15 +155,15 @@ Chỉ cặp cả hai ảnh có đúng một mặt. Mỗi cặp một điểm cos
 
 Cặp cùng người có điểm ≤ điểm người lạ cao nhất: 74. Cặp khác người có điểm ≥ điểm người quen thấp nhất: 2588.
 
-## 0,434, 0,363 và ngưỡng cũ 0,70
+## 0,700 (mặc định cửa) và 0,363 (SFace)
 
-0,363 là ngưỡng cosine OpenCV công bố cho SFace trên LFW ảnh–ảnh, và là sàn `pick_threshold`. 0,434 là ngưỡng cửa khi chưa có `FACE_THRESHOLD` và chưa có `threshold.json`: nhận nhầm người lạ nặng hơn từ chối chủ nhà (chủ nhà vẫn mở được bằng nút trên web). Số này được chốt từ lần đo LFW: người lạ cao nhất cộng biên 0,03, làm tròn 3 chữ số, không thấp hơn sàn 0,363. Ghi chú cũ trong `engine.py`: mức 0,50 vẫn nhận một người lạ cùng webcam có điểm 0,59. Con số 0,59 đó **không** phải số đo của lần chạy LFW này, và nó cao hơn 0,434, nên cần đo lại tập người lạ cùng webcam. 0,700 là ngưỡng mặc định trước lần chốt này, vẫn được đo ở dưới để so sánh.
+0,363 là ngưỡng cosine OpenCV công bố cho SFace trên LFW ảnh–ảnh, và là sàn `pick_threshold`. 0,700 là ngưỡng cửa khi chưa có `FACE_THRESHOLD` và chưa có `threshold.json`. Ngưỡng LFW đề xuất là 0,434 (người lạ cao nhất 0,4035 + biên 0,03), chỉ để tham khảo, không phải mặc định cửa. Mặc định này được giữ có chủ đích để ưu tiên FAR thấp: một người lạ cùng webcam đạt 0,59, thấp hơn ngưỡng cửa nên bị từ chối. Nhận nhầm người lạ nguy hiểm hơn từ chối chủ nhà (chủ nhà vẫn mở được bằng nút trên web). Con số 0,59 **không** phải số đo của lần chạy LFW này.
 
-Trên cặp LFW đã có đúng một mặt, ngưỡng 0,363 có accuracy 98,97% (5108/5161), FAR 0,077% (2/2602), FRR 1,99% (51/2559). Ngưỡng 0,434 có accuracy 97,73% (5044/5161), FAR 0,000% (0/2602), FRR 4,57% (117/2559). Điểm người lạ cao nhất đo được là 0,4035; điểm người quen thấp nhất là -0,1502.
+Trên cặp LFW đã có đúng một mặt, ngưỡng 0,363 có accuracy 98,97% (5108/5161), FAR 0,077% (2/2602), FRR 1,99% (51/2559). Ngưỡng 0,700 có accuracy 68,49% (3535/5161), FAR 0,000% (0/2602), FRR 63,54% (1626/2559). Điểm người lạ cao nhất đo được là 0,4035; điểm người quen thấp nhất là -0,1502.
 
-Nâng từ 0,363 lên 0,434 làm FAR giảm từ 0,077% (2/2602) xuống 0,000% (0/2602) và làm FRR tăng từ 1,99% (51/2559) lên 4,57% (117/2559). Phần giảm FAR là phần an ninh mua được trên LFW; phần tăng FRR là phần tiện bị mất (chủ nhà bị từ chối ở nhiều khung hơn, trước cả luật 5/7). 0,434 nằm cao hơn điểm người lạ LFW cao nhất 0,030 điểm. 0,363 nằm dưới điểm người lạ cao nhất 0,041 điểm, nên vẫn có cặp khác người vượt ngưỡng này (0,077% (2/2602)).
+Nâng từ 0,363 lên 0,700 làm FAR giảm từ 0,077% (2/2602) xuống 0,000% (0/2602) và làm FRR tăng từ 1,99% (51/2559) lên 63,54% (1626/2559). Phần giảm FAR là phần an ninh mua được trên LFW; phần tăng FRR là phần tiện bị mất (chủ nhà bị từ chối ở nhiều khung hơn, trước cả luật 5/7). 0,700 nằm cao hơn điểm người lạ LFW cao nhất 0,296 điểm. 0,363 nằm dưới điểm người lạ cao nhất 0,041 điểm, nên vẫn có cặp khác người vượt ngưỡng này (0,077% (2/2602)).
 
-Ước lượng 5/7 ở mục sau, với khung độc lập và chỉ những khung đã có mặt: tại 0,363, FAR hiệu dụng là 5,63e-13% và FRR hiệu dụng là 0,026%; tại 0,434, FAR hiệu dụng là 0% và FRR hiệu dụng là 0,291%; tại 0,700 (ngưỡng cũ), FAR hiệu dụng là 0% nhưng FRR hiệu dụng là 93,41% (mỗi khung chỉ còn TAR 36,46%, nên hiếm khi đủ 5 khung).
+Ước lượng 5/7 ở mục sau, với khung độc lập và chỉ những khung đã có mặt: tại 0,363, FAR hiệu dụng là 5,63e-13% và FRR hiệu dụng là 0,026%; tại 0,434 (LFW đề xuất, tham khảo), FAR hiệu dụng là 0% và FRR hiệu dụng là 0,291%; tại 0,700 (mặc định cửa), FAR hiệu dụng là 0% và FRR hiệu dụng là 93,407%.
 
 ## Luật 5/7 — ước lượng lý thuyết
 
@@ -178,22 +178,20 @@ Khung thật thường tương quan (cùng người, cùng ánh sáng), nên đu
 | Ngưỡng | p = FAR ảnh | FAR hiệu dụng 5/7 | p = TAR ảnh | FRR hiệu dụng 5/7 |
 | --- | ---: | ---: | ---: | ---: |
 | 0,363 (sàn SFace) | 0,077% | 5,63e-13% | 98,01% | 0,026% |
-| 0,434 (mặc định cửa) | 0% | 0% | 95,43% | 0,291% |
-| 0,700 (ngưỡng cũ) | 0% | 0% | 36,46% | 93,407% |
+| 0,434 (LFW đề xuất, tham khảo) | 0% | 0% | 95,43% | 0,291% |
+| 0,700 (mặc định cửa) | 0% | 0% | 36,46% | 93,407% |
 
-## Ngưỡng cửa
+## Ngưỡng LFW đề xuất (tham khảo)
 
-Ngưỡng cửa đang dùng: **0,434**.
+Ngưỡng LFW đề xuất (tham khảo, không phải mặc định cửa): **0,434** (người lạ cao nhất 0,4035 + biên 0,03).
 
 Luật lấy từ `yolohome.face.evaluate.pick_threshold`, không bịa thêm một tiêu chí mới: FAR mục tiêu 0 trên điểm người lạ, cộng biên 0,03, không thấp hơn sàn SFace 0,363, làm tròn 3 chữ số thập phân. Điểm người lạ dùng ở đây là cosine của cặp LFW đã có đúng một mặt (khung mà cửa thực sự chấm điểm). Người lạ cao nhất là 0,403528. Cộng 0,000001 được 0,403529, cộng biên 0,03 được 0,433529, rồi lấy max với sàn 0,363 và làm tròn 3 chữ số ra **0,434**. Trên đúng các cặp đã dùng để đặt ngưỡng, FAR = 0,000% (0/2602) và FRR = 4,57% (117/2559). FAR bằng 0 ở dòng này là hệ quả của công thức, vì ngưỡng nằm trên mọi người lạ của tập đó.
 
 Khi mỗi fold tự chọn ngưỡng trên 9 fold kia, FAR trung bình trên fold giấu là 0,036% và FRR trung bình là 4,46%. Đó là ước lượng trong LFW của chính luật này, không còn FAR = 0 theo cách xây.
 
-Ngưỡng mặc định của cửa (`DEFAULT_THRESHOLD`) là **0,434**. Đó là mức luật hiệu chỉnh ở trên chọn trên LFW: người lạ cao nhất 0,4035 cộng biên 0,03, làm tròn 3 chữ số, không thấp hơn sàn 0,363. `FACE_THRESHOLD` trong `.env` và `threshold.json` vẫn thắng số này. Luật 5/7 khung và sàn 0,363 không đổi.
+Cửa giữ mặc định **0,700**. 0,434 chỉ là ngưỡng LFW đề xuất (người lạ cao nhất 0,4035 + biên 0,03), không thay `DEFAULT_THRESHOLD`. `FACE_THRESHOLD` và `threshold.json` từ `yolohome.face.evaluate` vẫn thắng mặc định. Luật 5/7 khung và sàn 0,363 không đổi.
 
-So với ngưỡng cũ 0,700 trên cùng cặp đã có mặt, 0,434 có FRR thấp hơn 58,97 điểm phần trăm (0,700 từ chối 63,54% (1626/2559), ngưỡng cửa từ chối 4,57% (117/2559)). FAR của 0,700 trên tập đã có mặt là 0,000% (0/2602); FAR 10 fold của luật là 0,036%. 0,700 cách người lạ cao nhất 0,296 điểm, trong khi 0,434 chỉ giữ biên 0,03.
-
-Cần đo lại người lạ cùng webcam trước khi coi 0,434 là ngưỡng của phòng demo. Ghi chú cũ có một người lạ cùng webcam đạt 0,59, cao hơn 0,434; LFW không đo tập đó. Chạy `python -m yolohome.face.evaluate` sau khi chụp ảnh test. Nếu `.env` không ghi `FACE_THRESHOLD`, số trong `threshold.json` được dùng thay cho 0,434. Không lấy 0,363 làm ngưỡng cửa: luật đã nâng lên 0,434.
+Trên cặp LFW đã có mặt, 0,700 không chặn thêm người lạ nào so với 0,434: FAR đều 0,000% (0/2602). Đổi lại FRR của mặc định cao hơn 58,97 điểm phần trăm (mặc định từ chối 63,54% (1626/2559), ngưỡng LFW từ chối 4,57% (117/2559)). Nhóm chấp nhận FRR cao hơn vì nhận nhầm người lạ nguy hiểm hơn từ chối chủ nhà. Một người lạ cùng webcam đạt 0,59: 0,434 sẽ nhận điểm đó, 0,700 thì không. 0,59 không phải số đo LFW. FAR 10 fold của luật LFW là 0,036%.
 
 ### Kiểm chéo luật đó
 
@@ -220,6 +218,6 @@ Trung bình 10 fold: accuracy 97,77% ± 0,99%, FAR 0,036% ± 0,115%, FRR 4,46% �
 - Cửa so khung với **mẫu trung bình** (và mẫu kính nếu có), không so ảnh với ảnh. Benchmark này cố ý là ảnh với ảnh, vì đó là giao thức LFW và là cách ngưỡng 0,363 được định nghĩa.
 - Cặp LFW dùng lại ảnh, nên 10 fold không phải 10 mẫu độc lập hoàn toàn. Độ lệch chuẩn vẫn là độ lệch của 10 fold đúng giao thức, không phải sai số của một thí nghiệm ảnh mới hoàn toàn.
 - Ước lượng 5/7 giả định khung độc lập và một danh tính. Nhiều người trong nhà làm FAR định danh cao hơn FAR xác minh một-một, vì kẻ lạ chỉ cần sát một mẫu. Lần chạy này không có gallery nhiều người.
-- Benchmark không ghi `.env` và không ghi `threshold.json`. Hằng số cửa lúc chạy là `DEFAULT_THRESHOLD` = 0,434 và sàn `SFACE_LFW_THRESHOLD` = 0,363. Nếu có biến môi trường hoặc file, cửa dùng số đó, không dùng hằng số. Luật mở cửa vẫn là 5 khung khớp trong 7 khung.
+- Benchmark không ghi `.env` và không ghi `threshold.json`. Hằng số cửa lúc chạy là `DEFAULT_THRESHOLD` = 0,700 và sàn `SFACE_LFW_THRESHOLD` = 0,363. Nếu có biến môi trường hoặc file, cửa dùng số đó, không dùng hằng số. Luật mở cửa vẫn là 5 khung khớp trong 7 khung.
 
 Biểu đồ: `roc.png` (ROC đủ cặp và chỉ cặp có mặt), `similarity_hist.png`. Số máy đọc được nằm ở `lfw_metrics.json`.
