@@ -278,6 +278,15 @@ AI chạy trên laptop, dùng webcam của laptop: YuNet (phát hiện mặt) + 
 
 Mở cửa: mỗi thành viên có một mẫu trung bình; trong 7 khung liên tiếp phải có 5 khung khớp **cùng một** thành viên với điểm ≥ ngưỡng. Điểm là độ giống cosine (1 là trùng hướng), không phải phần trăm. Ngưỡng lấy từ `threshold.json` do bước 4 chọn (cao hơn mọi người lạ trong nửa dữ liệu hiệu chỉnh, không thấp hơn 0,363); chưa chạy bước 4 thì dùng 0,70. Muốn siết hoặc nới tay thì ghi `FACE_THRESHOLD` trong `.env` (số này thắng cả file và mặc định). `FACE_LIVENESS=1` thêm thử thách quay đầu chống ảnh in (mặc định tắt). Biểu đồ ở bước 4 cần `pip install matplotlib`, không có thì bỏ qua biểu đồ.
 
+Đo cùng pipeline trên tập công khai LFW (không webcam, không đổi ngưỡng cửa). Đứng trong `code`:
+
+```powershell
+python -m pip install -r requirements-lfw.txt
+python -m yolohome.face.benchmark_lfw
+```
+
+Lần đầu tải `lfw.tgz` (ảnh gốc chưa căn, 250×250) và `pairs.txt` (6000 cặp, 10 fold) vào `code/data/lfw/`. Thư mục này nằm trong `.gitignore`, không commit ảnh. Kết quả ghi vào `yolohome/face/eval_lfw/`: `lfw_report.md`, `lfw_metrics.json`, `roc.png`, `similarity_hist.png`. Hai file ONNX vẫn tải vào `code/models/` nếu chưa có.
+
 Trong gateway: `Gateway.start()` mở phần này; đúng thành viên thì gửi `DOOR:OPEN` qua Module 3 như lệnh từ web, nguồn `Khuôn mặt`, board tự đóng sau 10 s. Trên web (`WEB_DATA=gateway`) thẻ khuôn mặt có hai nút: **Quét mặt mở cửa** và **Đăng ký mới**. **Đăng ký mới** mở cửa sổ nhập tên không dấu và mật khẩu chủ nhà (`WEB_PASSWORD`). Đúng mật khẩu thì webcam mới mở trong một cửa sổ riêng. Các bước đăng ký nằm cạnh hình. Nhìn thẳng, quay trái, quay phải, lùi xa, rồi đổi kính. Không có kính thì bấm **Bỏ qua bước**. Nút **Bỏ qua bước** và **Hủy** nằm trong cửa sổ đó. Kết quả hiện trên thẻ và trong nhật ký. Lệnh dòng lệnh vẫn mở cửa sổ riêng và dùng phím S / Q. Sai mật khẩu năm lần trong một phút thì đăng nhập và đăng ký cùng bị khóa tạm. Chạy riêng `python -m yolohome.gateway` thì gõ `f` rồi Enter để quét; đăng ký từ dòng lệnh vẫn dùng lệnh ở trên. Mặc định `FACE_ENABLE=1`. Thiếu OpenCV, thiếu mô hình hay `FACE_ENABLE=0` thì chỉ tắt phần này: thẻ báo cần `WEB_DATA=gateway` và `FACE_ENABLE=1`, nút cửa trên web vẫn dùng được. `FACE_LIVENESS` mặc định `0`. Đặt `1` thì phải quay đầu đủ `FACE_LIVE_SPREAD` (mặc định 0,30) mới mở cửa.
 
 ### 4.6 Giọng nói tiếng Việt (Phase 7)
@@ -432,6 +441,7 @@ flowchart LR
 | `python -m yolohome.gateway` | Laptop. Module 1 + 2 + 3 không có web. Web dùng lại đúng vòng này. |
 | `python -m yolohome.module1`, `module2` | Laptop. Chạy riêng từng module để thử. |
 | `python -m yolohome.face.enroll`, `.unlock`, `.evaluate` | Laptop. Đăng ký mặt, thử quét, đánh giá (4.5). Code ở `yolohome/face/`. |
+| `python -m yolohome.face.benchmark_lfw` | Laptop. Đo YuNet + SFace trên LFW. Không đổi ngưỡng cửa. Xem 4.5. |
 | `python -m yolohome.voice.probe` | Laptop. Thử nghe bốn lệnh, không cần board (4.6). Code ở `yolohome/voice/`. |
 | `yolohome/config.py` | Không chạy riêng. Đọc `code/.env`, nối Adafruit. |
 | `yolohome/web/mock.py`, `live.py`, `gateway.py` | Không chạy riêng. Nguồn dữ liệu cho web theo `WEB_DATA`. |
@@ -439,6 +449,7 @@ flowchart LR
 | `tests/` | Kiểm tra tự động (xem dưới). |
 | `requirements.txt` | Thư viện Python cho laptop (2.1). |
 | `requirements-voice.txt` | Thư viện giọng nói: faster-whisper, sounddevice. Cài thêm sau `requirements.txt` (4.6). |
+| `requirements-lfw.txt` | Matplotlib cho biểu đồ benchmark LFW. Cài thêm sau `requirements.txt` (4.5). |
 | `.env.example` | Mẫu cấu hình. Copy thành `.env`, cùng thư mục `code/`. |
 
 ### Chạy kiểm tra tự động

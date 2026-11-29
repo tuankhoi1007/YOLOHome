@@ -1,0 +1,5 @@
+# Tuy chon, chi de chay benchmark LFW:
+#   python -m pip install -r requirements-lfw.txt
+# numpy va opencv-python da nam trong requirements.txt.
+# Benchmark khong keo scikit-learn: tu tai lfw.tgz + pairs.txt va tu tinh chi so.
+matplotlib>=3.7
